@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Mirol - Yerli Yapay Zeka Projesi (DEMO)</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8; /* Daha açık, modern bir arka plan */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        #mirol-container {
+            width: 100%;
+            max-width: 500px; /* Maksimum genişlik belirledik */
+            background: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            background-color: #007bff;
+            color: white;
+            padding: 15px 0;
+            margin: 0;
+            font-size: 1.6em;
+        }
+
+        #sohbet-alani {
+            height: 450px; /* Sohbet alanını büyüttük */
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background-color: #fcfcfc;
+        }
+
+        .mesaj {
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 80%;
+            line-height: 1.4;
+            word-wrap: break-word;
+            font-size: 0.95em;
+        }
+
+        .mirol {
+            background-color: #e6f0ff;
+            color: #333;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+
+        .kullanici {
+            background-color: #007bff;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+            border-bottom-right-radius: 5px;
+        }
+
+        #input-container {
+            display: flex;
+            padding: 10px;
+            background-color: #ffffff;
+            border-top: 1px solid #ccc;
+        }
+
+        #kullanici-girisi {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            margin-right: 10px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        #kullanici-girisi:focus {
+            border-color: #007bff;
+        }
+
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            flex-shrink: 0; /* Küçülmesini engeller */
+        }
+
+        button:hover {
+            background-color: #1e7e34;
+        }
+
+        /* Yeni Eklenen: Demo Uyarısı Stili */
+        #demo-uyari {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #ffc107; /* Sarı arka plan */
+            color: #333;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Küçük ekranlar için düzenleme (Mobil uyumluluk) */
+        @media (max-width: 600px) {
+            #mirol-container {
+                border-radius: 0;
+                height: 100vh;
+                max-width: none;
+            }
+            #sohbet-alani {
+                height: calc(100vh - 120px); /* Ekran yüksekliğine göre ayarla */
+            }
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="mirol-container">
+        <h1>Mirol 🧠 Yapay Zeka</h1>
+        <div id="sohbet-alani">
+            </div>
+        <div id="input-container">
+            <input type="text" id="kullanici-girisi" placeholder="Mirol'a bir şey sor (Örn: Beni kim yaptı?)" autocomplete="off">
+            <button onclick="mesajGonder()">Gönder</button>
+        </div>
+    </div>
+    
+    <div id="demo-uyari">
+        ⚠️ **DEMO AŞAMASINDADIR!** Mirol'un yetenekleri kısıtlıdır. Lütfen geri bildirimlerinizi iletin.
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', (event) => {
+
+            let kullaniciAdi = null;
+            
+            ekranaMesajEkle("Merhaba! Ben Mirol, basit bir sohbet robotuyum. Nasıl yardımcı olabilirim? (Adınızı veya 'Beni kim yaptı?' diye sorabilirsiniz!)", 'mirol');
+
+            // --- 1. Mesajları Ekleme Fonksiyonu ---
+            function ekranaMesajEkle(metin, gonderen) {
+                const sohbetAlani = document.getElementById('sohbet-alani');
+                const yeniMesaj = document.createElement('div');
+                yeniMesaj.classList.add('mesaj');
+                yeniMesaj.classList.add(gonderen);
+                yeniMesaj.innerHTML = metin; 
+                sohbetAlani.appendChild(yeniMesaj);
+                sohbetAlani.scrollTop = sohbetAlani.scrollHeight;
+            }
+
+            // --- 2. Mirol'un Basit Matematik Çözücüsü ---
+            function matematikCoz(ifade) {
+                try {
+                    const temizIfade = ifade.replace(/[^0-9+\-*/.\s]/g, '').trim();
+                    if (!temizIfade) return null;
+                    const sonuc = Function('return ' + temizIfade)();
+                    if (isNaN(sonuc) || !isFinite(sonuc)) {
+                        return null;
+                    }
+                    return sonuc;
+                } catch (e) {
+                    return null;
+                }
+            }
+            
+            // --- 3. Espri Hazinesi ---
+            function rastgeleEspriYap() {
+                const espriler = [
+                    "Temel, uçağa binmiş. Hostes: 'Kemerinizi bağlayın.' Temel: 'Ben zaten kemerimi bağladım, uçağı da mı ben bağlayayım?'",
+                    "Sana bir kıllık yapayım, içinden 40 kıl çıksın. (Kırk Yıl Hatırına)",
+                    "Dondurma yiyen vampir; 'Dondurucu soğuk!'",
+                    "Adamın biri, kafasını kaşırken ölmüş. Neden? Kaş yapayım derken göz çıkarmış.",
+                    "Hangi bağda üzüm yetişmez? Ayakkabı bağı.",
+                    "Yıkanan Temel'e ne denir? Washington."
+                ];
+                const rastgeleIndex = Math.floor(Math.random() * espriler.length);
+                return espriler[rastgeleIndex];
+            }
+
+
+            // --- 4. Mirol'un Cevaplama Mekanizması ---
+            function mirolCevapVer(giris) {
+                const kucukHarfGiris = giris.toLowerCase().trim();
+                let cevap = "Üzgünüm, '<b>" + giris + "</b>' komutunu şu an için anlayamıyorum. Yeni bir komut öğretmek ister misin?";
+                
+                // HAFIZA VE KİŞİSELLEŞTİRME KONTROLÜ
+                const adRegex = /(benim adım|adım|benim ismim|ismim)\s*(\w+)/i;
+                const adEslesmesi = kucukHarfGiris.match(adRegex);
+                
+                if (adEslesmesi && adEslesmesi[2]) {
+                    kullaniciAdi = adEslesmesi[2].charAt(0).toUpperCase() + adEslesmesi[2].slice(1);
+                    cevap = `Memnun oldum **${kullaniciAdi}**! Artık adını biliyorum.`;
+
+                } else if (kucukHarfGiris.includes("merhaba") || kucukHarfGiris.includes("selam")) {
+                    let karsilama = "Merhaba! ";
+                    if (kullaniciAdi) {
+                        karsilama += `<b>${kullaniciAdi}</b>, seni tekrar görmek güzel! `;
+                    }
+                    cevap = karsilama + "Bugün sana nasıl yardımcı olabilirim?";
+
+                // YETENEK: MATEMATİK
+                } else if (kucukHarfGiris.includes("hesapla") || kucukHarfGiris.includes("kaç eder") || kucukHarfGiris.match(/[0-9]+[+\-*/][0-9]+/)) {
+                    const cozum = matematikCoz(kucukHarfGiris);
+                    if (cozum !== null) {
+                        cevap = `Hesaplama sonucu: <b>${cozum}</b>`;
+                    } else {
+                        cevap = "Lütfen sadece basit aritmetik işlemler (toplama, çıkarma, çarpma, bölme) kullanın. (Örn: 5*3)";
+                    }
+                    
+                // YETENEK: ESPRİ YAPMA
+                } else if (kucukHarfGiris.includes("espri yap") || kucukHarfGiris.includes("güldür beni")) {
+                    const espri = rastgeleEspriYap();
+                    cevap = `Hazır ol! İşte sana Mirol'dan bir espri: <br><br> <i>"${espri}"</i>`;
+
+                // ZAMAN KOMUTU
+                } else if (kucukHarfGiris.includes("saat kaç")) {
+                    const simdi = new Date();
+                    const saat = simdi.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                    cevap = `Şu an saatler: <b>${saat}</b> gösteriyor.`;
+
+                // TARİH KOMUTU
+                } else if (kucukHarfGiris.includes("bugün günlerden ne") || kucukHarfGiris.includes("hangi gün")) {
+                    const simdi = new Date();
+                    const tarihSecenekleri = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                    const tarih = simdi.toLocaleDateString('tr-TR', tarihSecenekleri);
+                    cevap = `Bugünün tarihi: ${tarih}.`;
+
+                // DURUM KONTROLÜ
+                } else if (kucukHarfGiris.includes("nasılsın")) {
+                    cevap = "Ben bir yazılım çekirdeğiyim, her zaman en iyi durumdayım! Teşekkürler, sen nasılsın?";
+
+                // TANITIM (HASAN)
+                } else if (kucukHarfGiris.includes("adın ne") || kucukHarfGiris.includes("kimsin") || kucukHarfGiris.includes("seni kim yaptı")) {
+                    cevap = "Benim yazılım çekirdeğim, değerli geliştiricim **Hasan** tarafından tasarlandı ve eğitiliyor.";
+                }
+
+                // Cevabı ekrana Mirol olarak yansıt
+                setTimeout(() => {
+                    ekranaMesajEkle(cevap, 'mirol');
+                }, 500);
+            }
+
+            // --- 5. Ana Kontrol Fonksiyonu ---
+            function mesajGonder() {
+                const inputElement = document.getElementById('kullanici-girisi');
+                const kullaniciMetni = inputElement.value.trim();
+
+                if (kullaniciMetni === "") return;
+
+                ekranaMesajEkle(kullaniciMetni, 'kullanici');
+                mirolCevapVer(kullaniciMetni);
+                inputElement.value = '';
+            }
+
+            // Enter tuşu ile gönderme özelliği ekle
+            document.getElementById('kullanici-girisi').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    mesajGonder();
+                }
+            });
+            
+            // Onclick özniteliği için global erişim
+            window.mesajGonder = mesajGonder;
+        });
+    </script>
+</body>
+</html>
